@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | StudentHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+                StudentHub
+            </a>
+            <div class="nav-links">
+                <a href="/">Register</a>
+                <a href="/admin.html">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 2rem 20px;">
+        <div id="loadingState" style="text-align: center; padding: 4rem;">
+            <div class="loading-spinner" style="margin: 0 auto;"></div>
+            <p style="margin-top: 1rem; color: var(--text-secondary);">Loading profile...</p>
+        </div>
+
+        <div id="profileContent" style="display: none;">
+            <div class="card">
+                <div class="profile-header">
+                    <img id="studentPhoto" class="profile-photo" src="" alt="Student Photo">
+                    <div class="profile-info">
+                        <h1 id="studentName">Student Name</h1>
+                        <p id="studentEmail">email@example.com</p>
+                        <p id="studentMobile">+1 234 567 8900</p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="openWhatsApp()">
+                                <span>💬</span> WhatsApp
+                            </button>
+                            <a id="downloadPdf" class="btn btn-secondary" href="#">
+                                <span>📄</span> Download PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 1.5rem;">Student Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Date of Birth</label>
+                        <p id="studentDob">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Address</label>
+                        <p id="studentAddress">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Facebook</label>
+                        <p id="studentFacebook">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Registered On</label>
+                        <p id="studentCreated">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="locationCard">
+                <h2 style="margin-bottom: 1.5rem;">Location</h2>
+                <div id="profileMap" style="height: 300px; border-radius: 8px;"></div>
+                <p style="margin-top: 1rem; color: var(--text-secondary);">
+                    <strong>Coordinates:</strong> <span id="coordinates">-</span>
+                    <a id="openMaps" href="#" target="_blank" style="margin-left: 1rem;">Open in Google Maps ↗</a>
+                </p>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 1.5rem;">QR Codes</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">Scan these QR codes to quickly access information</p>
+                
+                <div class="qr-grid" id="qrCodes">
+                    <div class="qr-item">
+                        <img id="qrVcard" src="" alt="Contact QR">
+                        <p>Contact (vCard)</p>
+                        <button class="btn btn-sm btn-secondary" onclick="downloadQR('vcard')">Download</button>
+                    </div>
+                    <div class="qr-item">
+                        <img id="qrWhatsapp" src="" alt="WhatsApp QR">
+                        <p>WhatsApp</p>
+                        <button class="btn btn-sm btn-secondary" onclick="downloadQR('whatsapp')">Download</button>
+                    </div>
+                    <div class="qr-item">
+                        <img id="qrProfile" src="" alt="Profile QR">
+                        <p>Profile</p>
+                        <button class="btn btn-sm btn-secondary" onclick="downloadQR('profile')">Download</button>
+                    </div>
+                    <div class="qr-item">
+                        <img id="qrLocation" src="" alt="Location QR">
+                        <p>Location</p>
+                        <button class="btn btn-sm btn-secondary" onclick="downloadQR('location')">Download</button>
+                    </div>
+                    <div class="qr-item" id="qrFacebookItem" style="display: none;">
+                        <img id="qrFacebook" src="" alt="Facebook QR">
+                        <p>Facebook</p>
+                        <button class="btn btn-sm btn-secondary" onclick="downloadQR('facebook')">Download</button>
+                    </div>
+                    <div class="qr-item">
+                        <img id="qrInstall" src="" alt="Install QR">
+                        <p>Install App</p>
+                        <button class="btn btn-sm btn-secondary" onclick="downloadQR('install')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="notFound" style="display: none; text-align: center; padding: 4rem;">
+            <h2>Student Not Found</h2>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">The student profile you're looking for doesn't exist.</p>
+            <a href="/" class="btn btn-primary" style="margin-top: 1.5rem;">Register Now</a>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let studentData = null;
+        let map = null;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const studentId = urlParams.get('id');
+
+            if (!studentId) {
+                showNotFound();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/students/${studentId}`);
+                
+                if (!response.ok) {
+                    showNotFound();
+                    return;
+                }
+
+                studentData = await response.json();
+                displayProfile(studentData);
+                await loadQRCodes(studentId);
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+                showNotFound();
+            }
+        });
+
+        function displayProfile(student) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+
+            document.getElementById('studentName').textContent = student.name;
+            document.getElementById('studentEmail').textContent = student.email;
+            document.getElementById('studentMobile').textContent = student.mobile;
+            document.getElementById('studentDob').textContent = student.dob ? new Date(student.dob).toLocaleDateString() : '-';
+            document.getElementById('studentAddress').textContent = student.address || '-';
+            document.getElementById('studentFacebook').innerHTML = student.facebook_url 
+                ? `<a href="${student.facebook_url}" target="_blank">${student.facebook_url}</a>` 
+                : '-';
+            document.getElementById('studentCreated').textContent = new Date(student.created_at).toLocaleDateString();
+
+            const photo = document.getElementById('studentPhoto');
+            if (student.photo_path) {
+                photo.src = '/api/students/photo/' + student.photo_path;
+                photo.onerror = () => { photo.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="%23ccc" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>'; };
+            } else {
+                photo.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="%23ccc" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>';
+            }
+
+            document.getElementById('downloadPdf').href = `/api/export/pdf/${student.id}`;
+
+            if (student.latitude && student.longitude) {
+                document.getElementById('coordinates').textContent = `${student.latitude}, ${student.longitude}`;
+                document.getElementById('openMaps').href = `https://www.google.com/maps?q=${student.latitude},${student.longitude}`;
+                
+                setTimeout(() => {
+                    initProfileMap(student.latitude, student.longitude, student.name);
+                }, 100);
+            } else {
+                document.getElementById('locationCard').style.display = 'none';
+            }
+        }
+
+        function initProfileMap(lat, lng, name) {
+            if (map) return;
+            
+            map = L.map('profileMap').setView([lat, lng], 15);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            L.marker([lat, lng])
+                .addTo(map)
+                .bindPopup(`<strong>${name}</strong><br>${lat}, ${lng}`)
+                .openPopup();
+        }
+
+        async function loadQRCodes(studentId) {
+            const baseUrl = window.location.origin;
+            
+            document.getElementById('qrVcard').src = `/api/qr/vcard/${studentId}?t=${Date.now()}`;
+            document.getElementById('qrWhatsapp').src = `/api/qr/whatsapp/${studentId}?t=${Date.now()}`;
+            document.getElementById('qrProfile').src = `/api/qr/profile/${studentId}?t=${Date.now()}`;
+            
+            if (studentData.latitude && studentData.longitude) {
+                document.getElementById('qrLocation').src = `/api/qr/location/${studentId}?t=${Date.now()}`;
+            } else {
+                document.getElementById('qrLocation').parentElement.style.opacity = '0.5';
+                document.getElementById('qrLocation').parentElement.title = 'No location data';
+            }
+            
+            if (studentData.facebook_url) {
+                document.getElementById('qrFacebook').src = `/api/qr/facebook/${studentId}?t=${Date.now()}`;
+                document.getElementById('qrFacebookItem').style.display = 'block';
+            }
+            
+            document.getElementById('qrInstall').src = `/api/qr/install/${studentId}?t=${Date.now()}`;
+        }
+
+        function openWhatsApp() {
+            if (studentData) {
+                const phone = studentData.mobile.replace(/\D/g, '');
+                window.open(`https://wa.me/${phone}`, '_blank');
+            }
+        }
+
+        function downloadQR(type) {
+            const studentId = studentData.id;
+            const links = {
+                vcard: `/api/qr/vcard/${studentId}`,
+                whatsapp: `/api/qr/whatsapp/${studentId}`,
+                profile: `/api/qr/profile/${studentId}`,
+                location: `/api/qr/location/${studentId}`,
+                facebook: `/api/qr/facebook/${studentId}`,
+                install: `/api/qr/install/${studentId}`
+            };
+            
+            window.open(links[type], '_blank');
+        }
+
+        function showNotFound() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('notFound').style.display = 'block';
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

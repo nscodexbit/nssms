@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | StudentHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+    <div id="loginPage" class="login-page" style="display: none;">
+        <div class="login-card">
+            <h1>Admin Login</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span id="loginText">Login</span>
+                    <span id="loginSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard" style="display: none;">
+        <aside class="sidebar">
+            <a href="/" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+                StudentHub
+            </a>
+            <nav class="sidebar-nav">
+                <a href="#" class="active" data-view="students">
+                    <span>📋</span> Students
+                </a>
+                <a href="#" data-view="map">
+                    <span>🗺️</span> Map View
+                </a>
+                <a href="#" data-view="export">
+                    <span>📥</span> Export
+                </a>
+                <a href="#" id="logoutBtn">
+                    <span>🚪</span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div id="studentsView">
+                <h1 style="margin-bottom: 1.5rem;">Student Management</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <div class="value" id="totalStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Today's Registrations</h3>
+                        <div class="value" id="todayStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>With Location</h3>
+                        <div class="value" id="withLocation">0</div>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search by name, mobile, or email...">
+                    <button class="btn btn-primary" id="searchBtn">Search</button>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Name</th>
+                                    <th>Mobile</th>
+                                    <th>Email</th>
+                                    <th>Instagram</th>
+                                    <th>Location</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsBody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 2rem;">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="pagination" style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center;"></div>
+                </div>
+            </div>
+
+            <div id="mapView" style="display: none;">
+                <h1 style="margin-bottom: 1.5rem;">Student Locations</h1>
+                <div id="map" style="height: calc(100vh - 200px); border-radius: 8px;"></div>
+            </div>
+
+            <div id="exportView" style="display: none;">
+                <h1 style="margin-bottom: 1.5rem;">Export Data</h1>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Export Options</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                        <button class="btn btn-primary" id="exportPdfAll">
+                            📑 Download Full Report (PDF)
+                        </button>
+                        <button class="btn btn-secondary" id="exportCsv">
+                            📄 Export as CSV
+                        </button>
+                        <button class="btn btn-secondary" id="exportExcel">
+                            📊 Export as Excel
+                        </button>
+                    </div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                        The Full Report PDF contains all registered students in a structured, organized table format.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="editModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Student</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editName">Name</label>
+                    <input type="text" id="editName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="editMobile">Mobile</label>
+                    <input type="tel" id="editMobile" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDob">Date of Birth</label>
+                    <input type="date" id="editDob" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="editAddress">Address</label>
+                    <textarea id="editAddress" class="form-control"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editFacebook">Facebook URL</label>
+                    <input type="url" id="editFacebook" class="form-control">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

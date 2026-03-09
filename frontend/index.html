@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | StudentHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+                StudentHub
+            </a>
+            <div class="nav-links">
+                <a href="/admin.html">Admin Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Student Registration</h1>
+            <p>Register your information. Your GPS location will be captured when you confirm you're at home.</p>
+        </div>
+    </section>
+
+    <main class="container" style="padding: 3rem 20px;">
+        <div class="card">
+            <form id="registrationForm" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number *</label>
+                        <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="+1 234 567 8900" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date of Birth *</label>
+                        <input type="date" id="dob" name="dob" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="instagram_id">Instagram ID <span>(optional)</span></label>
+                    <input type="text" id="instagram_id" name="instagram_id" class="form-control" placeholder="your.instagram.id">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address <span>(optional)</span></label>
+                    <textarea id="address" name="address" class="form-control" placeholder="Enter your address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Photo <span>(optional)</span></label>
+                    <div class="file-upload" id="fileUpload">
+                        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/gif">
+                        <div class="file-upload-icon">📷</div>
+                        <p>Click to upload your photo</p>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary);">JPG, PNG or GIF (max 5MB)</p>
+                    </div>
+                    <img id="imagePreview" class="image-preview" style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label>Home Location</label>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Click the button below only when you are at home to capture your location.
+                    </p>
+                    <div id="locationStatus" class="location-status pending">
+                        <span>📍</span>
+                        <span id="locationText">Click "Capture My Location" when at home</span>
+                    </div>
+                    <button type="button" id="captureLocationBtn" class="btn btn-secondary" style="width: 100%; margin-bottom: 1rem;">
+                        <span>📍</span> Capture My Location (I'm at Home)
+                    </button>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+                    <div class="form-row" style="margin-top: 0.5rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <input type="text" id="latDisplay" class="form-control" placeholder="Latitude" readonly>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <input type="text" id="lngDisplay" class="form-control" placeholder="Longitude" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="deviceInfo" name="device_info">
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span id="submitText">Register Now</span>
+                    <span id="submitSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script src="/js/registration.js"></script>
+</body>
+</html>
